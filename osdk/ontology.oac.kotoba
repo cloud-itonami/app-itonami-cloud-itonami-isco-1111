@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-1111
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.legislativeofficesupport.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-1111")
+  (:iri-base "https://itonami.cloud/ns/legislative-office-support#")
+
+  (class :legislative-office-support/LegislatorOffice
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/officeName :legislative-office-support/jurisdictionCode :legislative-office-support/isActive :legislative-office-support/lastUpdated])
+    (:invariant "The governor must enforce that no action claims binding legislative authority; voting, bill sponsorship, and floor speech are categorically")
+    (:meaning "governor"))
+
+  (class :legislative-office-support/BriefingDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/title :legislative-office-support/contentSummary :legislative-office-support/reviewStatus])
+    (:invariant "The staff-support actor operates only within the legislative office administrative scope and never represents itself as speaking for the leg")
+    (:meaning "actor"))
+
+  (class :legislative-office-support/ConstituentCorrespondence
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/subjectLine :legislative-office-support/responseStatus :legislative-office-support/verificationRequired :legislative-office-support/sentAt])
+    (:invariant "Constituent data must not be disclosed without verification and human review; the guard blocks any correspondence action where verificationR")
+    (:meaning "guard"))
+
+  (class :legislative-office-support/BillSummary
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/billIdentifier :legislative-office-support/summaryText :legislative-office-support/isProposalOnly :legislative-office-support/generatedAt])
+    (:invariant "Every generated artifact (briefings, summaries, proposed statements) must carry the proposal-only flag; no artifact may assert binding legis")
+    (:meaning "invariant"))
+
+  (class :legislative-office-support/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/policyName :legislative-office-support/excludedActions :legislative-office-support/enforcementLevel :legislative-office-support/effectiveFrom])
+    (:invariant "All audit ledger entries are immutable once written; no action may modify or delete a prior audit record.")
+    (:meaning "ledger"))
+
+  (class :legislative-office-support/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:legislative-office-support/DomainGovernedArtifact])
+    (:primary-key :legislative-office-support/entityId)
+    (:required [:legislative-office-support/entityId :legislative-office-support/actionType :legislative-office-support/actorIdentity :legislative-office-support/occurredAt :legislative-office-support/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable audit record of every actor action within the legislative office support workflow."))
+
+  (relation :legislative-office-support/officeBriefings
+    (:from :legislative-office-support/LegislatorOffice)
+    (:to :legislative-office-support/BriefingDocument)
+    (:foreign-key :legislative-office-support/entityId))
+
+  (relation :legislative-office-support/officeCorrespondence
+    (:from :legislative-office-support/LegislatorOffice)
+    (:to :legislative-office-support/ConstituentCorrespondence)
+    (:foreign-key :legislative-office-support/entityId))
+
+  (relation :legislative-office-support/officeBillSummaries
+    (:from :legislative-office-support/LegislatorOffice)
+    (:to :legislative-office-support/BillSummary)
+    (:foreign-key :legislative-office-support/entityId))
+
+  (relation :legislative-office-support/policyGovernsOffice
+    (:from :legislative-office-support/GovernorPolicy)
+    (:to :legislative-office-support/LegislatorOffice)
+    (:foreign-key :legislative-office-support/entityId))
+
+  (relation :legislative-office-support/auditTrailEntries
+    (:from :legislative-office-support/LegislatorOffice)
+    (:to :legislative-office-support/AuditLedgerEntry)
+    (:foreign-key :legislative-office-support/entityId))
+
+  (action :legislative-office-support/prepare-briefing-draft
+    (:target :legislative-office-support/BriefingDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates a staff-support briefing draft for office review; sets reviewStatus to pending-review and records an audit entry."))
+
+  (action :legislative-office-support/submit-correspondence-response
+    (:target :legislative-office-support/ConstituentCorrespondence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a drafted response to constituent correspondence; requires verificationRequired to be resolved and human approval before sending."))
+
+  (action :legislative-office-support/generate-bill-summary
+    (:target :legislative-office-support/BillSummary)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a non-binding bill summary marked as proposal-only; explicitly excludes any voting or sponsorship authority."))
+
+  (action :legislative-office-support/approve-governor-policy
+    (:target :legislative-office-support/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a governor policy for enforcement; requires explicit human review and sets effectiveFrom timestamp."))
+
+  (action :legislative-office-support/record-audit-entry
+    (:target :legislative-office-support/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit ledger entry capturing the actor identity, action type, and timestamp of any workflow event."))
+
+)
