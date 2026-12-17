@@ -1,22 +1,16 @@
-export {
-  approveGovernorPolicy,
-  generateBillSummary,
-  prepareBriefingDraft,
-  recordAuditEntry,
-  submitCorrespondenceResponse,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  BillSummary,
-  BriefingDocument,
-  ConstituentCorrespondence,
-  GovernorPolicy,
-  LegislatorOffice,
+  RepositoryAnchor,
+  Isco1111ConceptNode,
+  Isco1111CrosswalkEdge,
+  Isco1111Receipt,
+  Isco1111SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
